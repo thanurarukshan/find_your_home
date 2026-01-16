@@ -1,0 +1,154 @@
+# Find Your Home - Database Setup Instructions
+
+## Database Credentials
+mysql_user=findyourhome
+password=StrongPassword123!
+database=findyourhome
+host=localhost
+port=3306
+
+## Setup Instructions
+
+### Step 1: Create Database
+Login to MySQL as root and create the database:
+
+```bash
+mysql -u root -p
+```
+
+Then execute:
+```sql
+CREATE DATABASE findyourhome;
+```
+
+### Step 2: Create Database User
+Create a dedicated user for the application:
+
+```sql
+CREATE USER 'findyourhome'@'localhost' IDENTIFIED BY 'StrongPassword123!';
+```
+
+### Step 3: Grant Permissions
+Grant all privileges to the user on the database:
+
+```sql
+GRANT ALL PRIVILEGES ON findyourhome.* TO 'findyourhome'@'localhost';
+FLUSH PRIVILEGES;
+```
+
+Exit MySQL:
+```sql
+EXIT;
+```
+
+### Step 4: Restore Database from Dump
+Import the database dump located in this folder:
+
+```bash
+mysql -u findyourhome -p'StrongPassword123!' findyourhome < findyourhome_dump.sql
+```
+
+### Step 5: Verify Database Setup
+Login to verify the tables were created:
+
+```bash
+mysql -u findyourhome -p'StrongPassword123!' findyourhome
+```
+
+Then check tables:
+```sql
+SHOW TABLES;
+```
+
+You should see:
+- users
+- properties
+- bids
+- notifications
+
+### Alternative: One-Command Setup
+You can also run all setup commands at once:
+
+```bash
+# Create database, user, and grant permissions
+mysql -u root -p <<EOF
+CREATE DATABASE IF NOT EXISTS findyourhome;
+CREATE USER IF NOT EXISTS 'findyourhome'@'localhost' IDENTIFIED BY 'StrongPassword123!';
+GRANT ALL PRIVILEGES ON findyourhome.* TO 'findyourhome'@'localhost';
+FLUSH PRIVILEGES;
+EXIT;
+EOF
+
+# Restore database
+mysql -u findyourhome -p'StrongPassword123!' findyourhome < findyourhome_dump.sql
+```
+
+## Database Schema Overview
+
+### users
+- id (INT, PRIMARY KEY, AUTO_INCREMENT)
+- username (VARCHAR)
+- email (VARCHAR, UNIQUE)
+- password (VARCHAR, hashed)
+- role (VARCHAR)
+- createdAt (DATETIME)
+- updatedAt (DATETIME)
+
+### properties
+- id (INT, PRIMARY KEY, AUTO_INCREMENT)
+- title (VARCHAR)
+- description (TEXT)
+- price (DECIMAL)
+- location (VARCHAR)
+- listingType (VARCHAR) - 'sale' or 'rent'
+- imageUrl (TEXT)
+- ownerId (INT, FOREIGN KEY -> users.id)
+- createdAt (DATETIME)
+- updatedAt (DATETIME)
+
+### bids
+- id (INT, PRIMARY KEY, AUTO_INCREMENT)
+- amount (DECIMAL)
+- status (VARCHAR) - 'pending', 'accepted', 'rejected'
+- bidderId (INT, FOREIGN KEY -> users.id)
+- propertyId (INT, FOREIGN KEY -> properties.id)
+- createdAt (DATETIME)
+- updatedAt (DATETIME)
+
+### notifications
+- id (INT, PRIMARY KEY, AUTO_INCREMENT)
+- userId (INT, FOREIGN KEY -> users.id)
+- type (VARCHAR) - 'bid_placed', 'bid_accepted', 'bid_rejected'
+- message (TEXT)
+- relatedId (INT) - ID of related bid/property
+- isRead (BOOLEAN)
+- createdAt (DATETIME)
+- updatedAt (DATETIME)
+
+## Troubleshooting
+
+### Error: Access denied for user
+Make sure you're using the correct password and the user has been created.
+
+### Error: Database does not exist
+Run the CREATE DATABASE command first.
+
+### Error: Table already exists
+If you're re-importing, drop the database first:
+```sql
+DROP DATABASE findyourhome;
+CREATE DATABASE findyourhome;
+```
+
+### Changing Credentials
+If you need to use different credentials:
+1. Update this file
+2. Update the backend's dotenv configuration or database config file
+3. Recreate the MySQL user with new credentials
+
+## Security Notes
+
+- In production, use a stronger password
+- Never commit credentials to version control
+- Consider using environment variables for sensitive data
+- Restrict MySQL user privileges to only what's needed
