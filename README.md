@@ -189,6 +189,8 @@ The frontend will run on `http://localhost:3001`
 
 ## Running the Application
 
+### Method 1: Traditional Setup (Development)
+
 1. Start the backend server (in `/backend`):
 ```bash
 npm run dev
@@ -200,6 +202,79 @@ npm run dev
 ```
 
 3. Open your browser and navigate to `http://localhost:3001`
+
+### Method 2: Docker Deployment (Recommended for Production)
+
+#### Prerequisites
+- Docker installed ([Download Docker](https://www.docker.com/get-started))
+- Docker Compose installed (included with Docker Desktop)
+
+#### Quick Start
+From the project root directory:
+
+```bash
+# Build and start all services
+docker-compose up -d
+
+# View logs
+docker-compose logs -f
+
+# Stop all services
+docker-compose down
+
+# Stop and remove all data including database
+docker-compose down -v
+```
+
+The application will be available at:
+- **Frontend**: `http://localhost:3001`
+- **Backend API**: `http://localhost:5000`
+- **MySQL Database**: `localhost:3307` (to avoid conflict with local MySQL)
+
+#### Docker Services
+The docker-compose setup includes:
+- **database**: MySQL 8.0 with automatic schema initialization
+- **backend**: Node.js/Express API server
+- **frontend**: Next.js application
+
+#### Container Management
+```bash
+# Rebuild containers after code changes
+docker-compose up -d --build
+
+# View running containers
+docker-compose ps
+
+# Access backend logs
+docker-compose logs backend
+
+# Access frontend logs
+docker-compose logs frontend
+
+# Access database logs
+docker-compose logs database
+
+# Execute commands in backend container
+docker-compose exec backend sh
+
+# Access MySQL CLI
+docker-compose exec database mysql -u findyourhome -p
+# Password: StrongPassword123!
+```
+
+#### Troubleshooting Docker Deployment
+
+**Port conflicts:**
+- If port 3001, 5000, or 3307 are in use, stop the conflicting services or modify the ports in `docker-compose.yml`
+
+**Database initialization:**
+- The database is automatically initialized with the dump file on first run
+- If you need to reset the database: `docker-compose down -v` then `docker-compose up -d`
+
+**Rebuild after changes:**
+- Backend code changes: `docker-compose up -d --build backend`
+- Frontend code changes: `docker-compose up -d --build frontend`
+- Full rebuild: `docker-compose up -d --build`
 
 ## API Endpoints
 
